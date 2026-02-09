@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CLASSIFIED: Field Study Report — Specimen AB-2018</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f1eb;
+      --surface: #fff;
+      --surface-2: #eae6dd;
+      --border: rgba(0,0,0,0.08);
+      --text: #1a1a1a;
+      --text-dim: #6b6b6b;
+      --stamp: #c0392b;
+      --stamp-soft: rgba(192,57,43,0.08);
+      --ink: #2c3e50;
+      --highlight: #e67e22;
+      --green: #27ae60;
+      --green-soft: rgba(39,174,96,0.1);
+      --blue: #2980b9;
+      --blue-soft: rgba(41,128,185,0.1);
+      --gold: #f39c12;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Courier Prime', 'Courier New', monospace;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* Splash */
+    .splash {
+      position: fixed;
+      inset: 0;
+      background: #1a1a1a;
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      transition: opacity 0.6s, visibility 0.6s;
+    }
+    .splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-icon { font-size: 5rem; margin-bottom: 2rem; animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    .splash h1 { font-family: 'Courier Prime', monospace; font-size: clamp(1.2rem, 4vw, 2rem); color: #c0392b; margin-bottom: 0.5rem; letter-spacing: 0.15em; text-transform: uppercase; }
+    .splash h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.5rem, 5vw, 3rem); color: #f4f1eb; margin-bottom: 1.5rem; }
+    .splash p { font-size: 0.9rem; color: #888; max-width: 500px; margin-bottom: 2.5rem; }
+    .enter-btn {
+      padding: 1rem 3rem;
+      background: var(--stamp);
+      border: none;
+      border-radius: 2px;
+      color: white;
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .enter-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(192,57,43,0.3); }
+    .splash-fine { position: absolute; bottom: 2rem; font-size: 0.65rem; color: #555; }
+
+    /* Paper texture overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 9997;
+    }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 0 clamp(1.5rem, 5vw, 3rem); position: relative; z-index: 1; }
+
+    /* Document header bar */
+    .doc-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 9998;
+      padding: 0.4rem 2rem;
+      background: var(--stamp);
+      color: white;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      text-align: center;
+      display: flex;
+      justify-content: space-between;
+      opacity: 0;
+      transform: translateY(-100%);
+      transition: all 0.5s;
+    }
+    .doc-header.visible { opacity: 1; transform: translateY(0); }
+
+    /* Clearance badge */
+    .clearance-badge {
+      position: fixed;
+      top: 3rem;
+      right: 2rem;
+      z-index: 9998;
+      padding: 0.75rem 1rem;
+      background: var(--surface);
+      border: 2px solid var(--stamp);
+      border-radius: 4px;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.5s;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+    .clearance-badge.visible { opacity: 1; }
+    .clearance-badge .level { font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--stamp); font-weight: 700; }
+    .clearance-badge .value { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 800; color: var(--stamp); }
+    .clearance-badge .status { font-size: 0.55rem; color: var(--text-dim); margin-top: 0.25rem; }
+
+    /* Sections */
+    section { padding: clamp(4rem, 10vw, 7rem) 0; }
+    .section-header { text-align: center; margin-bottom: 3rem; }
+    .section-label { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--stamp); margin-bottom: 0.75rem; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 800; color: var(--ink); margin-bottom: 1rem; letter-spacing: -0.02em; }
+    .section-desc { font-size: 0.85rem; color: var(--text-dim); max-width: 600px; margin: 0 auto; }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 6rem 2rem 4rem;
+      position: relative;
+    }
+
+    .hero-stamp {
+      display: inline-block;
+      padding: 0.4rem 1.5rem;
+      border: 3px solid var(--stamp);
+      color: var(--stamp);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      transform: rotate(-3deg);
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease-out 0.2s forwards;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 6vw, 4.5rem);
+      font-weight: 800;
+      color: var(--ink);
+      max-width: 800px;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      opacity: 0;
+      animation: fadeUp 0.8s ease-out 0.4s forwards;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(0.85rem, 2vw, 1.1rem);
+      color: var(--text-dim);
+      max-width: 600px;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease-out 0.6s forwards;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 2rem;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      opacity: 0;
+      animation: fadeUp 0.8s ease-out 0.8s forwards;
+    }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Document card style */
+    .doc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      position: relative;
+    }
+
+    .doc-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--stamp);
+    }
+
+    .doc-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--ink);
+    }
+
+    .doc-card p { font-size: 0.85rem; color: var(--text-dim); }
+
+    /* Specimen Profile */
+    .specimen-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .specimen-field { margin-bottom: 1rem; }
+    .specimen-field .field-label { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--stamp); margin-bottom: 0.25rem; }
+    .specimen-field .field-value { font-size: 0.9rem; color: var(--ink); }
+
+    .specimen-photo {
+      width: 100%;
+      aspect-ratio: 1;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 6rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .specimen-photo::after {
+      content: 'PHOTO: SPECIMEN AB-2018';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 0.5rem;
+      background: var(--stamp);
+      color: white;
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    /* Habitat Assessment */
+    .habitat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2rem;
+      text-align: center;
+      position: relative;
+    }
+
+    .habitat-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+    .habitat-card h4 { font-family: 'Playfair Display', serif; font-size: 1rem; margin-bottom: 0.5rem; }
+    .habitat-card p { font-size: 0.75rem; color: var(--text-dim); }
+
+    .habitat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    /* Threat Assessment */
+    .threat-meter {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .threat-bar-container {
+      height: 24px;
+      background: var(--surface-2);
+      border-radius: 2px;
+      overflow: hidden;
+      margin: 0.75rem 0;
+    }
+
+    .threat-bar {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 1.5s ease-out;
+      width: 0;
+    }
+
+    .threat-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+    }
+
+    .threat-name { font-size: 0.8rem; font-weight: 700; color: var(--ink); }
+
+    /* Climbing Stats */
+    .climbing-console {
+      background: #1a1a1a;
+      color: #4af626;
+      font-family: 'Courier Prime', monospace;
+      border-radius: 4px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .console-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #333;
+    }
+
+    .console-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .console-dot.red { background: #e74c3c; }
+    .console-dot.yellow { background: #f1c40f; }
+    .console-dot.green { background: #2ecc71; }
+    .console-title { margin-left: 1rem; font-size: 0.7rem; color: #888; }
+
+    .console-line {
+      font-size: 0.8rem;
+      margin-bottom: 0.5rem;
+      opacity: 0;
+      transform: translateX(-10px);
+    }
+
+    .console-line.visible { opacity: 1; transform: translateX(0); transition: all 0.3s ease-out; }
+    .console-line .prompt { color: #e67e22; }
+    .console-line .cmd { color: #4af626; }
+    .console-line .output { color: #ccc; }
+    .console-line .warn { color: #e74c3c; }
+    .console-line .info { color: #3498db; }
+
+    /* Interactive Quiz */
+    .quiz-card {
+      background: var(--surface);
+      border: 2px solid var(--highlight);
+      border-radius: 4px;
+      padding: 2.5rem;
+      text-align: center;
+    }
+
+    .quiz-question {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      color: var(--ink);
+      margin-bottom: 1.5rem;
+    }
+
+    .quiz-options { display: flex; flex-direction: column; gap: 0.75rem; max-width: 500px; margin: 0 auto; }
+
+    .quiz-option {
+      padding: 1rem 1.5rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.85rem;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .quiz-option:hover { border-color: var(--highlight); background: rgba(230,126,34,0.05); }
+    .quiz-option.correct { border-color: var(--green); background: var(--green-soft); }
+    .quiz-option.wrong { border-color: var(--stamp); background: var(--stamp-soft); }
+
+    .quiz-result {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .quiz-result.visible { display: block; animation: fadeUp 0.4s ease-out; }
+
+    /* Peer Review */
+    .review-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .review-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2rem;
+      position: relative;
+    }
+
+    .review-card::before {
+      content: '"';
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      color: var(--highlight);
+      opacity: 0.2;
+      position: absolute;
+      top: 0.75rem;
+      left: 1rem;
+    }
+
+    .review-text { font-size: 0.85rem; font-style: italic; color: var(--text); margin-bottom: 1rem; position: relative; z-index: 1; }
+    .review-author { font-size: 0.75rem; font-weight: 700; color: var(--ink); }
+    .review-role { font-size: 0.65rem; color: var(--text-dim); }
+
+    /* Danger Assessment Interactive */
+    .danger-form {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .danger-field { margin-bottom: 1rem; }
+    .danger-field label { display: block; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.5rem; }
+
+    .danger-field select, .danger-field input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .danger-btn {
+      width: 100%;
+      padding: 1rem;
+      background: var(--stamp);
+      border: none;
+      border-radius: 4px;
+      color: white;
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .danger-btn:hover { transform: translateY(-1px); }
+
+    .danger-output {
+      margin-top: 1.5rem;
+      padding: 2rem;
+      background: var(--surface);
+      border: 2px solid var(--stamp);
+      border-radius: 4px;
+      display: none;
+      position: relative;
+    }
+
+    .danger-output.visible { display: block; animation: fadeUp 0.4s ease-out; }
+
+    .danger-stamp {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      padding: 0.4rem 1rem;
+      background: var(--stamp);
+      color: white;
+      font-size: 0.55rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      transform: rotate(3deg);
+    }
+
+    /* Timeline */
+    .timeline { position: relative; padding-left: 3rem; }
+    .timeline::before { content: ''; position: absolute; left: 1rem; top: 0; bottom: 0; width: 2px; background: var(--stamp); }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 2rem;
+      padding: 1.5rem 2rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -2.35rem;
+      top: 1.75rem;
+      width: 12px;
+      height: 12px;
+      background: var(--stamp);
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+    }
+
+    .timeline-date { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--stamp); font-weight: 700; margin-bottom: 0.25rem; }
+    .timeline-item h4 { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--ink); margin-bottom: 0.5rem; }
+    .timeline-item p { font-size: 0.8rem; color: var(--text-dim); }
+
+    /* Art Analysis */
+    .art-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .art-piece {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+
+    .art-piece:hover { transform: translateY(-4px); }
+
+    .art-visual {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+    }
+
+    .art-info { padding: 1rem; }
+    .art-info h5 { font-size: 0.8rem; margin-bottom: 0.25rem; }
+    .art-info p { font-size: 0.65rem; color: var(--text-dim); }
+    .art-info .price { font-size: 0.75rem; font-weight: 700; color: var(--highlight); margin-top: 0.5rem; }
+
+    /* Footer */
+    footer {
+      padding: 4rem 2rem;
+      text-align: center;
+      border-top: 2px solid var(--stamp);
+      background: var(--surface);
+    }
+
+    .footer-seal { font-size: 3rem; margin-bottom: 1rem; }
+    .footer-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--ink); margin-bottom: 0.25rem; }
+    .footer-sub { font-size: 0.6rem; color: var(--text-dim); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 1.5rem; }
+    .footer-disclaimer { font-size: 0.65rem; color: var(--text-dim); max-width: 500px; margin: 0 auto; }
+
+    /* Reveal */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Click counter Easter egg */
+    .click-counter {
+      position: fixed;
+      bottom: 2rem;
+      left: 2rem;
+      z-index: 9999;
+      padding: 0.5rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      opacity: 0;
+      transition: opacity 0.5s;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    .click-counter.visible { opacity: 1; }
+
+    @media (max-width: 768px) {
+      .specimen-grid, .habitat-grid, .review-grid, .art-grid { grid-template-columns: 1fr; }
+      .hero-meta { flex-direction: column; gap: 0.5rem; }
+      .clearance-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Splash -->
+  <div class="splash" id="splash">
+    <div class="splash-icon">🔬</div>
+    <h1>Classified Research Document</h1>
+    <h2>Field Study Report:<br>Specimen AB-2018</h2>
+    <p>The following document contains findings from a multi-year observation study of a previously undocumented species. Reader discretion is advised.</p>
+    <button class="enter-btn" id="enterBtn">Access Document</button>
+    <p class="splash-fine">Clearance Level: PUBLIC (downgraded from RESTRICTED after specimen was deemed too impressive to conceal)</p>
+  </div>
+
+  <!-- Fixed elements -->
+  <div class="doc-header" id="docHeader">
+    <span>ISNR — Institute for the Study of Notable Residents</span>
+    <span>Document #AB-2018-JHB</span>
+    <span>Classification: REMARKABLE</span>
+  </div>
+
+  <div class="clearance-badge" id="clearanceBadge">
+    <div class="level">Threat Level</div>
+    <div class="value" id="threatLevel">HIGH</div>
+    <div class="status">To mediocrity</div>
+  </div>
+
+  <div class="click-counter" id="clickCounter">
+    Chalk applications: <strong id="chalkCount">0</strong>
+  </div>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-stamp">Classified — Now Declassified</div>
+    <h1 class="hero-title">A Natural History of Adam Bougardt</h1>
+    <p class="hero-subtitle">Being a comprehensive field study of one of Johannesburg's most remarkable specimens, conducted over several years by researchers who frankly still can't believe what they've observed.</p>
+    <div class="hero-meta">
+      <span>Species: Homo Extraordinarius</span>
+      <span>Habitat: Johannesburg, ZA</span>
+      <span>Status: Thriving (Alarmingly)</span>
+    </div>
+  </section>
+
+  <!-- Specimen Profile -->
+  <section>
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-label">Section I</p>
+        <h2 class="section-title">Specimen Profile</h2>
+        <p class="section-desc">Initial cataloguing notes from field researchers.</p>
+      </div>
+      <div class="doc-card reveal">
+        <div class="specimen-grid">
+          <div>
+            <div class="specimen-field">
+              <div class="field-label">Designation</div>
+              <div class="field-value">Adam Bougardt</div>
+            </div>
+            <div class="specimen-field">
+              <div class="field-label">Classification</div>
+              <div class="field-value">Multi-disciplinary anomaly</div>
+            </div>
+            <div class="specimen-field">
+              <div class="field-label">Known Habitats</div>
+              <div class="field-value">Indoor climbing walls, AURA HQ, art studios (formerly St John's College)</div>
+            </div>
+            <div class="specimen-field">
+              <div class="field-label">Primary Occupation</div>
+              <div class="field-value">Emergency response technology, AURA</div>
+            </div>
+            <div class="specimen-field">
+              <div class="field-label">Secondary Classification</div>
+              <div class="field-value">Award-winning artist, vertical surface enthusiast</div>
+            </div>
+            <div class="specimen-field">
+              <div class="field-label">Danger Rating</div>
+              <div class="field-value" style="color: var(--stamp);">ELEVATED — Makes everyone else look bad by comparison</div>
+            </div>
+          </div>
+          <div>
+            <div class="specimen-photo">🧗</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Habitat Assessment -->
+  <section style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-label">Section II</p>
+        <h2 class="section-title">Habitat Assessment</h2>
+        <p class="section-desc">The specimen has been observed in three primary environments.</p>
+      </div>
+      <div class="habitat-grid reveal">
+        <div class="habitat-card">
+          <div class="habitat-icon">🧗</div>
+          <h4>The Climbing Wall</h4>
+          <p>Primary habitat. The specimen is drawn to vertical surfaces with an intensity that researchers describe as "frankly obsessive." Will scale anything with holds. Has been observed eyeing building facades with concerning interest.</p>
+        </div>
+        <div class="habitat-card">
+          <div class="habitat-icon">🚨</div>
+          <h4>AURA Headquarters</h4>
+          <p>Professional habitat. Here the specimen builds technology that connects people to emergency response services. Essentially saves lives for a living, which researchers note is "annoyingly admirable."</p>
+        </div>
+        <div class="habitat-card">
+          <div class="habitat-icon">🎨</div>
+          <h4>Creative Spaces</h4>
+          <p>Periodic habitat. The specimen produces art of sufficient quality to win merit awards at the Gauteng Schools Art Competition. Researchers find the range of abilities "frankly suspicious."</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Threat Assessment -->
+  <section>
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-label">Section III</p>
+        <h2 class="section-title">Threat Assessment</h2>
+        <p class="section-desc">Evaluating the danger this specimen poses to the self-esteem of others.</p>
+      </div>
+      <div class="reveal">
+        <div class="threat-meter">
+          <div class="threat-name">Climbing Ability</div>
+          <div class="threat-bar-container">
+            <div class="threat-bar" data-width="94" style="background: var(--stamp);"></div>
+          </div>
+          <div class="threat-label"><span>Novice</span><span>Literally Spider-Man</span></div>
+        </div>
+        <div class="threat-meter">
+          <div class="threat-name">Professional Impact (Lives Saved via AURA)</div>
+          <div class="threat-bar-container">
+            <div class="threat-bar" data-width="89" style="background: var(--highlight);"></div>
+          </div>
+          <div class="threat-label"><span>Minor</span><span>Actual Superhero</span></div>
+        </div>
+        <div class="threat-meter">
+          <div class="threat-name">Artistic Talent</div>
+          <div class="threat-bar-container">
+            <div class="threat-bar" data-width="82" style="background: var(--blue);"></div>
+          </div>
+          <div class="threat-label"><span>Stick Figures</span><span>Renaissance Master</span></div>
+        </div>
+        <div class="threat-meter">
+          <div class="threat-name">Overall Threat to Mediocrity</div>
+          <div class="threat-bar-container">
+            <div class="threat-bar" data-width="97" style="background: linear-gradient(90deg, var(--highlight), var(--stamp));"></div>
+          </div>
+          <div class="threat-label"><span>Manageable</span><span>EXTINCTION-LEVEL EVENT</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Climbing Console -->
+  <section style="background: #111; border-top: 1px solid #333; border-bottom: 1px solid #333;">
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-label" style="color: #e67e22;">Section IV</p>
+        <h2 class="section-title" style="color: #f4f1eb;">Vertical Behavior Analysis</h2>
+        <p class="section-desc" style="color: #888;">Live monitoring terminal from the Bougardt Indoor Climbing Observation Unit.</p>
+      </div>
+      <div class="climbing-console reveal" id="climbingConsole">
+        <div class="console-header">
+          <div class="console-dot red"></div>
+          <div class="console-dot yellow"></div>
+          <div class="console-dot green"></div>
+          <span class="console-title">bougardt-monitor v3.2.1 — LIVE FEED</span>
+        </div>
+        <div class="console-line" data-delay="200"><span class="prompt">$</span> <span class="cmd">bougardt --status</span></div>
+        <div class="console-line" data-delay="600"><span class="output">Locating specimen... FOUND at indoor climbing facility</span></div>
+        <div class="console-line" data-delay="1000"><span class="output">Current altitude: 14.2m above ground</span></div>
+        <div class="console-line" data-delay="1400"><span class="warn">⚠ WARNING: Subject is attempting a route rated "impossible"</span></div>
+        <div class="console-line" data-delay="1800"><span class="output">Heart rate: 62 bpm (resting, apparently)</span></div>
+        <div class="console-line" data-delay="2200"><span class="info">ℹ Note: Subject appears to be having a conversation mid-climb</span></div>
+        <div class="console-line" data-delay="2600"><span class="output">Grip strength: [SENSOR OVERFLOW — VALUE EXCEEDS PARAMETERS]</span></div>
+        <div class="console-line" data-delay="3000"><span class="warn">⚠ Subject has reached the top. Time elapsed: suspiciously fast.</span></div>
+        <div class="console-line" data-delay="3400"><span class="prompt">$</span> <span class="cmd">bougardt --next-route</span></div>
+        <div class="console-line" data-delay="3800"><span class="output">Loading... Subject is already climbing the next one.</span></div>
+        <div class="console-line" data-delay="4200"><span class="info">ℹ Researchers remind you that gravity applies to most humans.</span></div>
+        <div class="console-line" data-delay="4600"><span class="prompt">$</span> <span class="cmd">bougardt --chalk-remaining</span></div>
+        <div class="console-line" data-delay="5000"><span class="warn">⚠ CRITICAL: Chalk supply at 3%. National reserves have been notified.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Art Analysis -->
+  <section>
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-label">Section V</p>
+        <h2 class="section-title">Artistic Output Analysis</h2>
+        <p class="section-desc">In 2018, the specimen was awarded a merit at the Gauteng Schools Art Competition while attending St John's College. Researchers attempt to make sense of this additional talent.</p>
+      </div>
+      <div class="art-grid reveal">
+        <div class="art-piece" onclick="this.querySelector('.price').style.display='block'">
+          <div class="art-visual" style="background: linear-gradient(135deg, #2c3e50, #e74c3c);">🏔️</div>
+          <div class="art-info">
+            <h5>"Self Portrait (Ascending)"</h5>
+            <p>Mixed media on climbing wall</p>
+            <p class="price" style="display:none;">Estimated value: Priceless (biased)</p>
+          </div>
+        </div>
+        <div class="art-piece" onclick="this.querySelector('.price').style.display='block'">
+          <div class="art-visual" style="background: linear-gradient(135deg, #f39c12, #e67e22);">🌅</div>
+          <div class="art-info">
+            <h5>"Johannesburg, From Above"</h5>
+            <p>Oil on canvas (painted at altitude)</p>
+            <p class="price" style="display:none;">Estimated value: One emergency response</p>
+          </div>
+        </div>
+        <div class="art-piece" onclick="this.querySelector('.price').style.display='block'">
+          <div class="art-visual" style="background: linear-gradient(135deg, #27ae60, #2ecc71);">🎨</div>
+          <div class="art-info">
+            <h5>"Study of Chalk on Hands"</h5>
+            <p>Accidental masterpiece</p>
+            <p class="price" style="display:none;">Estimated value: 47 chalk bags</p>
+          </div>
+        </div>
+      </div>
+      <div class="doc-card reveal" style="margin-top: 1.5rem;">
+        <h3>Researcher's Note</h3>
+        <p>"It is the opinion of this committee that no individual should be allowed to work in emergency response technology, produce award-winning art, AND climb walls with the grace of a gecko. We recommend further study to determine if the specimen is, in fact, three people in a trenchcoat."</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quiz -->
+  <section style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-label">Section VI</p>
+        <h2 class="section-title">Identification Quiz</h2>
+        <p class="section-desc">Can you identify the specimen in the wild? Test your knowledge.</p>
+      </div>
+      <div class="reveal">
+        <div class="quiz-card" id="quiz1">
+          <div class="quiz-question">You see someone scaling an indoor climbing wall while casually discussing emergency response protocols. This person is:</div>
+          <div class="quiz-options">
+            <div class="quiz-option" data-correct="false" onclick="answerQuiz(this, 'quiz1')">A) A firefighter on holiday</div>
+            <div class="quiz-option" data-correct="false" onclick="answerQuiz(this, 'quiz1')">B) Spider-Man (Peter Parker variant)</div>
+            <div class="quiz-option" data-correct="true" onclick="answerQuiz(this, 'quiz1')">C) Adam Bougardt, doing a normal Tuesday</div>
+            <div class="quiz-option" data-correct="false" onclick="answerQuiz(this, 'quiz1')">D) A figment of your imagination — nobody is this impressive</div>
+          </div>
+          <div class="quiz-result" id="quiz1Result"></div>
+        </div>
+      </div>
+      <div class="reveal" style="margin-top: 1.5rem;">
+        <div class="quiz-card" id="quiz2">
+          <div class="quiz-question">At the 2018 Gauteng Schools Art Competition, Adam Bougardt won a merit award. His reaction was most likely:</div>
+          <div class="quiz-options">
+            <div class="quiz-option" data-correct="false" onclick="answerQuiz(this, 'quiz2')">A) "Finally, recognition for my true calling"</div>
+            <div class="quiz-option" data-correct="false" onclick="answerQuiz(this, 'quiz2')">B) "This is nice but can we go climbing after"</div>
+            <div class="quiz-option" data-correct="true" onclick="answerQuiz(this, 'quiz2')">C) Quiet satisfaction, because Adam doesn't need external validation</div>
+            <div class="quiz-option" data-correct="false" onclick="answerQuiz(this, 'quiz2')">D) He didn't notice because he was already scaling the gallery walls</div>
+          </div>
+          <div class="quiz-result" id="quiz2Result"></div>
+        </div>
+      </div>
+      <div class="reveal" style="margin-top: 1.5rem;">
+        <div class="quiz-card" id="quiz3">
+          <div class="quiz-question">AURA, where Adam works, is best described as:</div>
+          <div class="quiz-options">
+            <div class="quiz-option" data-correct="false" onclick="answerQuiz(this, 'quiz3')">A) A company that sells climbing chalk</div>
+            <div class="quiz-option" data-correct="true" onclick="answerQuiz(this, 'quiz3')">B) A tech platform connecting people to emergency response services, literally saving lives</div>
+            <div class="quiz-option" data-correct="false" onclick="answerQuiz(this, 'quiz3')">C) Adam's cover story for his real job as a professional wall-scaler</div>
+            <div class="quiz-option" data-correct="false" onclick="answerQuiz(this, 'quiz3')">D) The Avengers, basically</div>
+          </div>
+          <div class="quiz-result" id="quiz3Result"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Encounter Danger Assessment -->
+  <section>
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-label">Section VII</p>
+        <h2 class="section-title">Encounter Assessment Tool</h2>
+        <p class="section-desc">Calculate the danger level if you encounter the specimen in the wild.</p>
+      </div>
+      <div class="doc-card reveal">
+        <div class="danger-form">
+          <div class="danger-field">
+            <label>Your Climbing Ability</label>
+            <select id="dangerClimbing">
+              <option value="none">I have never climbed anything</option>
+              <option value="some">I can manage a ladder</option>
+              <option value="ok">I've been to a climbing gym once</option>
+              <option value="good">I climb regularly</option>
+              <option value="pro">I'm a professional climber</option>
+            </select>
+          </div>
+          <div class="danger-field">
+            <label>Your Artistic Ability</label>
+            <select id="dangerArt">
+              <option value="none">Stick figures are my ceiling</option>
+              <option value="some">I doodle in meetings</option>
+              <option value="ok">I took an art class once</option>
+              <option value="good">I'm genuinely talented</option>
+            </select>
+          </div>
+          <div class="danger-field">
+            <label>Are You Currently Saving Lives?</label>
+            <select id="dangerLives">
+              <option value="no">Not at the moment, no</option>
+              <option value="some">Indirectly, maybe</option>
+              <option value="yes">Yes, actively</option>
+            </select>
+          </div>
+          <button class="danger-btn" onclick="calculateDanger()">Assess My Danger Level</button>
+          <div class="danger-output" id="dangerOutput">
+            <div class="danger-stamp">OFFICIAL ASSESSMENT</div>
+            <h3 id="dangerTitle" style="font-family: 'Playfair Display', serif; margin-bottom: 0.5rem;"></h3>
+            <p id="dangerText" style="font-size: 0.85rem; color: var(--text-dim);"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Timeline -->
+  <section style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-label">Section VIII</p>
+        <h2 class="section-title">Documented Evolution</h2>
+        <p class="section-desc">Key milestones in the specimen's observed development.</p>
+      </div>
+      <div class="timeline reveal">
+        <div class="timeline-item">
+          <div class="timeline-date">St John's College Era</div>
+          <h4>First Signs of Anomaly Detected</h4>
+          <p>Subject enrolled at St John's College, Johannesburg. Early reports indicate unusual levels of competence across multiple domains. Faculty begin keeping notes "just in case."</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">2018 — Gauteng Schools Art Competition</div>
+          <h4>Artistic Capabilities Confirmed</h4>
+          <p>Subject wins third merit award against the best young artists in Gauteng. Researchers classify artistic ability as "real, verified, and somewhat irritating for everyone else."</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">Ongoing — Indoor Climbing Phase</div>
+          <h4>Gravitational Defiance Begins</h4>
+          <p>Subject develops what researchers call "an unreasonable relationship with vertical surfaces." Frequents climbing gyms with dedication bordering on religious devotion. Gravity appears to have filed a formal complaint.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">Professional Era — AURA</div>
+          <h4>Heroism Goes Corporate</h4>
+          <p>Subject joins AURA, a company that connects people to emergency response services across South Africa and beyond. Now saves lives professionally. Researchers note this is "frankly overkill on the impressive front."</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-date">Present Day</div>
+          <h4>Full Anomaly Status Achieved</h4>
+          <p>Subject continues to climb, create, and save lives simultaneously. Research team has run out of superlatives. Budget request for "more adjectives" is pending approval.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Peer Reviews -->
+  <section>
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-label">Section IX</p>
+        <h2 class="section-title">Peer Review Submissions</h2>
+        <p class="section-desc">Testimony gathered from those who have observed the specimen firsthand.</p>
+      </div>
+      <div class="review-grid reveal">
+        <div class="review-card">
+          <div class="review-text">"I asked Adam to belay me at the climbing gym. He did, while simultaneously sketching the wall layout with his free hand. I didn't ask how. I don't want to know."</div>
+          <div class="review-author">Anonymous Climbing Partner</div>
+          <div class="review-role">Still Processing What They Witnessed</div>
+        </div>
+        <div class="review-card">
+          <div class="review-text">"Adam joined AURA and within months was contributing to systems that connect real people to real emergency help. Most of us were still figuring out the coffee machine."</div>
+          <div class="review-author">AURA Colleague</div>
+          <div class="review-role">Slightly Intimidated, Mostly Impressed</div>
+        </div>
+        <div class="review-card">
+          <div class="review-text">"He won a merit at the Gauteng art competition and then I think just... went climbing? Like winning awards is a normal warmup activity? Who does that?"</div>
+          <div class="review-author">Fellow St John's Matriculant</div>
+          <div class="review-role">Class of 2018, Still Confused</div>
+        </div>
+        <div class="review-card">
+          <div class="review-text">"I've operated this climbing gym for twelve years. Adam is the only person who treats the hardest routes like suggestions. He doesn't conquer them. He befriends them."</div>
+          <div class="review-author">Gym Manager</div>
+          <div class="review-role">Witness to Gravity Crimes</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Conclusion -->
+  <section style="background: var(--surface-2);">
+    <div class="container">
+      <div class="section-header reveal">
+        <p class="section-label">Conclusion</p>
+        <h2 class="section-title">Final Assessment</h2>
+      </div>
+      <div class="doc-card reveal" style="text-align: center; border: 2px solid var(--stamp);">
+        <p class="section-label" style="margin-bottom: 1rem;">Official Determination</p>
+        <h3 style="font-family: 'Playfair Display', serif; font-size: clamp(1.5rem, 3vw, 2.5rem); color: var(--ink); margin-bottom: 1.5rem;">Adam Bougardt is, by all measurable criteria, an extraordinary human being.</h3>
+        <p style="font-size: 0.9rem; color: var(--text-dim); max-width: 600px; margin: 0 auto 1.5rem;">He builds technology that saves lives. He scales walls that would make most people dizzy just looking at them. He creates art that wins awards. And he does all of it with the quiet confidence of someone who doesn't need anyone to tell him he's remarkable.</p>
+        <p style="font-size: 0.9rem; color: var(--text-dim); max-width: 600px; margin: 0 auto;">So we're telling him anyway.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-seal">🏛️</div>
+    <div class="footer-title">Institute for the Study of Notable Residents</div>
+    <div class="footer-sub">Johannesburg Field Office — Est. whenever Adam started being impressive</div>
+    <p class="footer-disclaimer">This document is satire, made with genuine admiration. Adam Bougardt is a real person who is really this impressive. The Institute for the Study of Notable Residents is fictional, but the respect is real.</p>
+  </footer>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    let entered = false, chalkClicks = 0;
+
+    // Enter
+    $('enterBtn').onclick = () => {
+      entered = true;
+      $('splash').classList.add('hidden');
+      $('docHeader').classList.add('visible');
+      $('clearanceBadge').classList.add('visible');
+      startConsole();
+    };
+
+    // Scroll reveals
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Threat bars
+    const barObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.querySelectorAll('.threat-bar').forEach(bar => {
+            bar.style.width = bar.dataset.width + '%';
+          });
+          barObserver.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.3 });
+
+    document.querySelectorAll('.threat-meter').forEach(el => barObserver.observe(el));
+
+    // Console animation
+    function startConsole() {
+      const lines = document.querySelectorAll('#climbingConsole .console-line');
+      const consoleObserver = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            lines.forEach(line => {
+              const delay = parseInt(line.dataset.delay) || 0;
+              setTimeout(() => line.classList.add('visible'), delay);
+            });
+            consoleObserver.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.3 });
+      consoleObserver.observe($('climbingConsole'));
+    }
+
+    // Quiz
+    function answerQuiz(option, quizId) {
+      const card = $(quizId);
+      if (card.dataset.answered) return;
+      card.dataset.answered = 'true';
+
+      const correct = option.dataset.correct === 'true';
+      const result = $(quizId + 'Result');
+
+      card.querySelectorAll('.quiz-option').forEach(o => {
+        if (o.dataset.correct === 'true') o.classList.add('correct');
+        else if (o === option && !correct) o.classList.add('wrong');
+        o.style.pointerEvents = 'none';
+      });
+
+      result.classList.add('visible');
+      if (correct) {
+        result.style.background = 'var(--green-soft)';
+        result.style.color = 'var(--green)';
+        result.innerHTML = '✓ Correct. You have demonstrated acceptable knowledge of the specimen.';
+      } else {
+        result.style.background = 'var(--stamp-soft)';
+        result.style.color = 'var(--stamp)';
+        result.innerHTML = '✗ Incorrect. Your clearance level has been noted. The correct answer is highlighted above.';
+      }
+    }
+
+    // Danger assessment
+    function calculateDanger() {
+      const climbing = $('dangerClimbing').value;
+      const art = $('dangerArt').value;
+      const lives = $('dangerLives').value;
+
+      let score = 0;
+      if (climbing === 'none') score += 3;
+      else if (climbing === 'some') score += 2.5;
+      else if (climbing === 'ok') score += 2;
+      else if (climbing === 'good') score += 1;
+      else score += 0.5;
+
+      if (art === 'none') score += 2;
+      else if (art === 'some') score += 1.5;
+      else if (art === 'ok') score += 1;
+      else score += 0.5;
+
+      if (lives === 'no') score += 3;
+      else if (lives === 'some') score += 1.5;
+      else score += 0.5;
+
+      const output = $('dangerOutput');
+      const title = $('dangerTitle');
+      const text = $('dangerText');
+
+      if (score >= 7) {
+        title.textContent = 'DANGER LEVEL: MAXIMUM';
+        text.textContent = 'You are in significant danger of feeling inadequate in Adam\'s presence. He climbs walls you can\'t reach, creates art you can\'t make, and saves lives you didn\'t know needed saving. Our recommendation: befriend him immediately. His excellence is contagious.';
+      } else if (score >= 4) {
+        title.textContent = 'DANGER LEVEL: MODERATE';
+        text.textContent = 'You have some overlapping abilities with the specimen, but you remain outclassed in at least two categories. Proceed with caution and humility. Bringing chalk as a peace offering is recommended.';
+      } else {
+        title.textContent = 'DANGER LEVEL: MINIMAL';
+        text.textContent = 'You appear to be almost as impressive as Adam Bougardt. Almost. Researchers are skeptical of your self-assessment but have noted your confidence. You may approach the specimen as a near-peer. Emphasis on "near."';
+      }
+
+      output.classList.add('visible');
+    }
+
+    // Easter egg: click counter (chalk applications)
+    document.addEventListener('click', () => {
+      if (!entered) return;
+      chalkClicks++;
+      $('chalkCount').textContent = chalkClicks;
+      if (chalkClicks >= 5) $('clickCounter').classList.add('visible');
+      if (chalkClicks === 42) $('clickCounter').innerHTML = 'Chalk applications: <strong>42</strong> — The answer to everything. Adam would approve. 🧗';
+      if (chalkClicks === 100) $('clickCounter').innerHTML = 'Chalk applications: <strong>100</strong> — You click like Adam climbs: relentlessly.';
+    });
+
+    // Easter egg: Konami code
+    const konami = [38,38,40,40,37,39,37,39,66,65];
+    let konamiPos = 0;
+    document.addEventListener('keydown', (e) => {
+      if (e.keyCode === konami[konamiPos]) {
+        konamiPos++;
+        if (konamiPos === konami.length) {
+          konamiPos = 0;
+          document.body.style.transition = 'transform 0.5s';
+          document.body.style.transform = 'rotate(180deg)';
+          setTimeout(() => {
+            document.body.style.transform = 'rotate(0deg)';
+            alert('🧗 CHEAT CODE ACTIVATED: You have unlocked Adam Bougardt Mode. All walls are now climbable. All art is now award-worthy. All emergency responses are now faster.');
+          }, 600);
+        }
+      } else { konamiPos = 0; }
+    });
+
+    // Console message
+    console.log('%c🔬 CLASSIFIED DOCUMENT', 'font-size: 24px; font-weight: bold; color: #c0392b;');
+    console.log('%cYou found the console. Adam would be proud. He probably debugs while climbing.', 'font-size: 12px; color: #888;');
+    console.log('%cSpecimen AB-2018: Still impressive. Still climbing. Still saving lives.', 'font-size: 12px; color: #e67e22;');
+  </script>
+
+</body>
+</html>
